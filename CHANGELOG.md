@@ -31,6 +31,11 @@
 - **Dashboard**: persist the chosen language in the browser and fall back to the cookie, then English.
 - **Build**: re-export `getCodexUsage` so the CLI build resolves the import used by Codex quota recovery.
 
+# Unreleased
+
+## Features
+- **Models**: add an explicit model refresh — `POST /api/providers/{id}/models/refresh` for one connection and `POST /api/providers/refresh-models` for every active one (`skipped[]` for providers without a live fetcher, `errors[]` per connection), plus `Refresh Models` / `Refresh all models` on the dashboard. The live upstream catalog is pulled on demand with no restart, stored models are left alone when the fetch fails, and only `lastModelsRefreshAt` is written (see `docs/REFRESH_MODELS.md`).
+
 # v0.5.123 (2026-11-22)
 
 ## Features
@@ -63,6 +68,16 @@
 - **Proxy Pools**: upload the Cloudflare worker as a hand-built multipart body with an explicit boundary and Content-Type, instead of a `FormData` the patched fetch serialized as `[object FormData]` (415); add the missing id on the status filter select.
 - **CLI Tools**: configure Pi model input, reasoning and thinking-level maps from `/api/models` caps while leaving unsupported levels unset; offer commandcode and claude live catalogs in the Combo and CLI-tool pickers from one shared provider list.
 - **i18n**: translate the leftover Vietnamese quota labels, status messages and auth hints to English.
+
+# v0.5.120-customquota (2026-11-16)
+
+## Features
+- **Quota**: add custom quota sources — the Quota → **Custom quota** dialog maps any provider's usage API onto the existing quota rows with JSON paths: request URL, method, headers and body, an optional items path (`itemsPath: data.limits[*]` yields one row per element), used/total, absolute remaining, percent used and percent remaining, units (static or from a path), reset timestamps (ISO, epoch seconds/ms, relative seconds/minutes), unlimited flags, prepaid credit balances and name paths, so a gateway needs no provider-specific reader
+- **Quota**: the **Test** button runs the request and returns the resolved rows plus the raw response, so paths can be corrected before saving; a saved source takes precedence over the built-in reader for that connection, configured connections are listed and flagged `hasCustomQuota`, and `GET /api/usage/:connectionId` serves the resolved rows so auto-ping and depleted checks work unchanged
+- **API**: add `GET/PUT/DELETE /api/quota/custom` and `POST /api/quota/custom/test`; sources live in `settings.customQuotaSources` (no database migration, the API key is never stored) and `{{apiKey}}`, `{{accessToken}}`, `{{baseUrl}}` and similar placeholders resolve from the saved connection at request time
+- **Security**: custom quota requests go through the existing SSRF guard, and `CUSTOM_QUOTA_ALLOW_PRIVATE_HOSTS=1` opts in to LAN endpoints for self-hosted gateways
+- **Docs**: add `docs/CUSTOM_QUOTA.md` with the field reference and examples, linked from the README feature list
+
 
 # v0.5.119 (2026-11-11)
 
